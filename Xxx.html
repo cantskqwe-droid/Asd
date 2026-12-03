@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Melek İçin Özel Hatıra — 3 Günlük Güzel Bir Tesadüf</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    },
+                    colors: {
+                        obsidian: '#09090B',
+                        velvet: '#18181B',
+                        pearl: '#F8FAFC',
+                        royal: '#2563EB',
+                        skyglow: '#38BDF8',
+                        crimson: '#E11D48',
+                        rosepetal: '#FB7185',
+                    },
+                    animation: {
+                        'float-slow': 'float 6s ease-in-out infinite',
+                        'pulse-seal': 'pulseSeal 2.4s ease-in-out infinite',
+                        'bloom': 'bloom 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+                            '50%': { transform: 'translateY(-10px) rotate(2deg)' },
+                        },
+                        pulseSeal: {
+                            '0%, 100%': { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(225, 29, 72, 0.55)' },
+                            '50%': { transform: 'scale(1.06)', boxShadow: '0 0 28px 8px rgba(37, 99, 235, 0.45)' },
+                        },
+                        bloom: {
+                            '0%': { transform: 'scale(0.92)' },
+                            '50%': { transform: 'scale(1.1)' },
+                            '100%': { transform: 'scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Özel Kaydırma Çubuğu */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #09090B; }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #2563EB, #E11D48);
+            border-radius: 9999px;
+        }
+
+        /* Cam Efekti */
+        .floral-glass {
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        /* Arka Plan Gül Yaprakları & Konfeti Canvas */
+        #petal-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 45;
+        }
+
+        /* 3D Polaroid Eğim & Parlama Efekti */
+        .tilt-card {
+            transform-style: preserve-3d;
+            transition: transform 0.18s ease-out, box-shadow 0.3s ease;
+            will-change: transform;
+        }
+        .tilt-sheen {
+            background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.22), transparent 65%);
+            pointer-events: none;
+        }
+
+        /* 4 Renk 3D Dönen Kartlar (Flip Cards) */
+        .flip-perspective {
+            perspective: 1100px;
+        }
+        .flip-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.75s cubic-bezier(0.34, 1.45, 0.64, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.is-flipped .flip-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .flip-back {
+            transform: rotateY(180deg);
+        }
+
+        /* Buket Parıltı Efekti */
+        .bouquet-glow {
+            filter: drop-shadow(0 0 26px rgba(37, 99, 235, 0.45)) drop-shadow(0 0 26px rgba(225, 29, 72, 0.45));
+        }
+
+        /* Açılış Zarfı Kapağı Animasyonu */
+        .envelope-flap {
+            transform-origin: top center;
+            transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .envelope-open .envelope-flap {
+            transform: rotateX(180deg);
+        }
+    </style>
+</head>
+<body class="bg-pearl text-obsidian dark:bg-obsidian dark:text-white min-h-screen relative overflow-x-hidden transition-colors duration-500 selection:bg-crimson selection:text-white">
+
+    <!-- Süzülen Mavi, Kırmızı ve Beyaz Gül Yaprakları Canvas -->
+    <canvas id="petal-canvas"></canvas>
+
+    <!-- 1. MÜHÜRLÜ AÇILIŞ ZARFI MODALI -->
+    <div id="envelope-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-obsidian/95 floral-glass transition-opacity duration-700">
+        <!-- Arka Plan Işıkları -->
+        <div class="absolute w-72 h-72 bg-royal/30 rounded-full blur-[110px] -top-10 -left-10 pointer-events-none"></div>
+        <div class="absolute w-72 h-72 bg-crimson/30 rounded-full blur-[110px] -bottom-10 -right-10 pointer-events-none"></div>
+
+        <div id="envelope-box" class="relative w-full max-w-md rounded-[2rem] p-8 sm:p-10 bg-velvet/95 border border-white/15 shadow-2xl text-center space-y-7 overflow-hidden">
+            <!-- Zarf Üst Üçgen Kapak İllüstrasyonu -->
+            <div class="envelope-flap absolute top-0 inset-x-0 h-28 bg-gradient-to-b from-royal/25 via-crimson/15 to-transparent border-b border-white/10 pointer-events-none"></div>
+
+            <div class="relative z-10 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold tracking-widest uppercase bg-white/10 text-skyglow border border-white/15">
+                <span>💙</span>
+                <span>Sana Özel Bir Not Var</span>
+                <span>❤️</span>
+            </div>
+
+            <div class="relative z-10 space-y-2.5">
+                <h2 class="font-serif italic font-bold text-3xl sm:text-4xl text-white leading-tight">
+                    Melek İçin Küçük Bir Hatıra
+                </h2>
+                <p class="text-sm text-zinc-300 leading-relaxed">
+                    En sevdiğin renkler ve çiçeklerle hazırlanmış 3 günlük güzel arkadaşlığımızın dijital hatıra sayfası...
+                </p>
+            </div>
+
+            <!-- Balmumu Mühür Butonu -->
+            <div class="relative z-10 pt-2 flex flex-col items-center gap-3">
+                <button type="button" onclick="openEnvelope()" class="animate-pulse-seal group relative w-24 h-24 rounded-full bg-gradient-to-br from-royal via-zinc-900 to-crimson p-[3px] cursor-pointer focus:outline-none">
+                    <span class="w-full h-full rounded-full bg-obsidian/90 flex flex-col items-center justify-center text-white group-hover:scale-95 transition-transform">
+                        <span class="text-2xl mb-0.5">🌹</span>
+                        <span class="text-[11px] font-bold tracking-wider uppercase">Zarfı Aç</span>
+                    </span>
+                </button>
+                <span class="text-xs text-zinc-400">Açmak için mühre dokun ✨</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dekoratif Arka Plan Işıkları -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute -top-32 -left-32 w-[420px] h-[420px] rounded-full bg-royal/20 dark:bg-royal/25 blur-[120px]"></div>
+        <div class="absolute top-1/3 -right-32 w-[420px] h-[420px] rounded-full bg-crimson/20 dark:bg-crimson/25 blur-[120px]"></div>
+        <div class="absolute -bottom-32 left-1/4 w-[380px] h-[380px] rounded-full bg-skyglow/15 dark:bg-white/10 blur-[120px]"></div>
+    </div>
+
+    <!-- Köşe El Çizimi Tarzı SVG Gül Süslemeleri (Sol Üst Mavi & Kırmızı Gül) -->
+    <div class="fixed top-0 left-0 w-36 sm:w-52 pointer-events-none z-10 opacity-75 dark:opacity-90">
+        <svg viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10 150 C50 110, 90 95, 145 55" stroke="#2563EB" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M40 185 C75 140, 110 120, 175 80" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M75 112 C62 92, 85 78, 98 96 C88 108, 80 112, 75 112 Z" fill="#1D4ED8" fill-opacity="0.45" stroke="#38BDF8" stroke-width="1.2"/>
+            <path d="M112 85 C128 70, 148 85, 132 102 C120 96, 115 90, 112 85 Z" fill="#2563EB" fill-opacity="0.45" stroke="#93C5FD" stroke-width="1.2"/>
+            <!-- Mavi Gül -->
+            <g transform="translate(52, 54)">
+                <circle cx="0" cy="0" r="26" fill="#1E3A8A" fill-opacity="0.4"/>
+                <path d="M0 -22 C14 -22, 22 -10, 18 4 C14 18, -2 22, -14 14 C-24 6, -22 -12, -10 -19 C-5 -22, 0 -22, 0 -22 Z" fill="#2563EB" stroke="#BFDBFE" stroke-width="1.5"/>
+                <path d="M0 -13 C9 -13, 14 -5, 10 4 C6 12, -5 13, -10 6 C-15 -1, -11 -11, -3 -13 Z" fill="#38BDF8" stroke="#EFF6FF" stroke-width="1.3"/>
+                <path d="M-4 -4 C2 -8, 8 -2, 4 4 C0 8, -7 4, -4 -4 Z" fill="#DBEAFE"/>
+            </g>
+            <!-- Kırmızı & Beyaz Tomurcuklar -->
+            <g transform="translate(115, 36)">
+                <circle cx="0" cy="0" r="15" fill="#E11D48" stroke="#FECDD3" stroke-width="1.4"/>
+                <path d="M-6 -3 C0 -9, 8 -3, 4 5 C0 9, -8 4, -6 -3 Z" fill="#FB7185"/>
+            </g>
+            <g transform="translate(28, 115)">
+                <circle cx="0" cy="0" r="13" fill="#FFFFFF" stroke="#38BDF8" stroke-width="1.5"/>
+                <circle cx="0" cy="0" r="5" fill="#2563EB"/>
+            </g>
+        </svg>
+    </div>
+
+    <!-- Sağ Alt Kırmızı & Mavi Gül Buketi Süslemesi -->
+    <div class="fixed bottom-0 right-0 w-36 sm:w-52 pointer-events-none z-10 opacity-75 dark:opacity-90 rotate-180">
+        <svg viewBox="0 0 220 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10 150 C50 110, 90 95, 145 55" stroke="#E11D48" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M40 185 C75 140, 110 120, 175 80" stroke="#FB7185" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M75 112 C62 92, 85 78, 98 96 C88 108, 80 112, 75 112 Z" fill="#9F1239" fill-opacity="0.45" stroke="#FB7185" stroke-width="1.2"/>
+            <g transform="translate(52, 54)">
+                <circle cx="0" cy="0" r="26" fill="#881337" fill-opacity="0.4"/>
+                <path d="M0 -22 C14 -22, 22 -10, 18 4 C14 18, -2 22, -14 14 C-24 6, -22 -12, -10 -19 C-5 -22, 0 -22, 0 -22 Z" fill="#E11D48" stroke="#FFE4E6" stroke-width="1.5"/>
+                <path d="M0 -13 C9 -13, 14 -5, 10 4 C6 12, -5 13, -10 6 C-15 -1, -11 -11, -3 -13 Z" fill="#FB7185" stroke="#FFF1F2" stroke-width="1.3"/>
+                <path d="M-4 -4 C2 -8, 8 -2, 4 4 C0 8, -7 4, -4 -4 Z" fill="#FECDD3"/>
+            </g>
+            <g transform="translate(115, 36)">
+                <circle cx="0" cy="0" r="15" fill="#2563EB" stroke="#DBEAFE" stroke-width="1.4"/>
+                <path d="M-6 -3 C0 -9, 8 -3, 4 5 C0 9, -8 4, -6 -3 Z" fill="#38BDF8"/>
+            </g>
+        </svg>
+    </div>
+
+    <!-- ÜST NAVİGASYON BAR -->
+    <header class="sticky top-0 z-40 border-b border-zinc-200/80 dark:border-white/10 bg-white/80 dark:bg-obsidian/80 floral-glass">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-full bg-gradient-to-tr from-royal via-white to-crimson p-[2px] flex items-center justify-center shadow-md">
+                    <span class="w-full h-full rounded-full bg-obsidian flex items-center justify-center text-sm">🌹</span>
+                </span>
+                <span class="font-serif italic font-bold text-lg sm:text-xl tracking-wide bg-gradient-to-r from-royal via-obsidian to-crimson dark:from-skyglow dark:via-white dark:to-rosepetal bg-clip-text text-transparent">
+                    Melek İçin Hatıra
+                </span>
+            </div>
+
+            <!-- Sağ Kontroller: Zarfı Tekrar Aç & Siyah/Beyaz Tema Geçişi -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-100 dark:bg-velvet border border-zinc-200 dark:border-white/10" title="Favori Renklerin: Mavi, Beyaz, Siyah & Kırmızı">
+                    <span class="w-2.5 h-2.5 rounded-full bg-royal"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-white border border-zinc-400"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-obsidian border border-white/40"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-crimson"></span>
+                </div>
+
+                <button type="button" onclick="replayEnvelope()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold bg-zinc-100 text-obsidian dark:bg-velvet dark:text-zinc-200 border border-zinc-300 dark:border-white/15 hover:border-royal dark:hover:border-skyglow transition-all cursor-pointer" title="Açılış Zarfını Tekrar Göster">
+                    <span>💌</span>
+                    <span class="hidden sm:inline">Zarf</span>
+                </button>
+
+                <button id="theme-toggle" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold bg-obsidian text-white dark:bg-white dark:text-obsidian shadow-md hover:scale-105 active:scale-95 transition-all cursor-pointer">
+                    <span id="theme-icon">☀️</span>
+                    <span id="theme-label">Beyaz Mod</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ANA İÇERİK -->
+    <main class="relative z-20 max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-20 sm:space-y-24">
+
+        <!-- 2. HERO (GİRİŞ) BÖLÜMÜ -->
+        <section class="text-center max-w-3xl mx-auto space-y-6 pt-2">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider uppercase bg-white/90 dark:bg-velvet/90 border border-royal/30 dark:border-skyglow/30 shadow-sm">
+                <span class="text-royal dark:text-skyglow">💙</span>
+                <span>3 Günlük Güzel Bir Tesadüf</span>
+                <span class="text-crimson dark:text-rosepetal">❤️</span>
+            </div>
+
+            <h1 class="font-serif italic font-bold text-4xl sm:text-6xl md:text-7xl leading-[1.12] tracking-tight">
+                Yolun Hep Açık Olsun, <br class="hidden sm:inline">
+                <span class="bg-gradient-to-r from-royal via-zinc-800 to-crimson dark:from-skyglow dark:via-white dark:to-rosepetal bg-clip-text text-transparent">
+                    Güzel İnsan Melek
+                </span>
+            </h1>
+
+            <p class="text-base sm:text-lg text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-2xl mx-auto">
+                Depoda sadece 3 gün aynı havayı soluduk ama enerjin, güler yüzün ve samimiyetin o yoğun temponun en güzel detayı oldu. İşten ayrılmış olsan da bu küçük sayfa, sevdiğin renkler ve çiçeklerle sana güzel bir anı kalsın.
+            </p>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <a href="#galeri" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full font-semibold text-sm sm:text-base text-white bg-gradient-to-r from-royal to-crimson shadow-lg shadow-crimson/25 hover:opacity-95 hover:-translate-y-0.5 transition-all">
+                    <span>Polaroid Anılara Bak</span>
+                    <span>📸</span>
+                </a>
+                <a href="#renk-kartlari" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-full font-semibold text-sm sm:text-base bg-white/90 dark:bg-velvet/90 border border-zinc-300 dark:border-white/20 hover:border-royal dark:hover:border-skyglow transition-all">
+                    <span>4 Renk 4 Dilek</span>
+                    <span>✨</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- 3. SPOTIFY HATIRA MELODİSİ KARTI -->
+        <section id="hatira-sarkisi" class="max-w-2xl mx-auto">
+            <div class="relative rounded-[2rem] p-5 sm:p-6 bg-white/90 dark:bg-velvet/90 floral-glass border border-zinc-200/90 dark:border-white/15 shadow-2xl overflow-hidden">
+                <div class="absolute -top-12 -left-12 w-32 h-32 bg-royal/20 rounded-full blur-2xl pointer-events-none"></div>
+                <div class="absolute -bottom-12 -right-12 w-32 h-32 bg-crimson/20 rounded-full blur-2xl pointer-events-none"></div>
+
+                <div class="relative z-10 flex items-center justify-between mb-4 px-1">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-royal to-crimson text-white flex items-center justify-center shadow-md">
+                            <span class="text-lg">🎧</span>
+                        </div>
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-royal dark:text-skyglow block">Hatıra Melodisi</span>
+                            <h2 class="font-serif italic font-bold text-xl sm:text-2xl leading-tight">Sayfayı Gezerken Dinle 🌹</h2>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-zinc-100 dark:bg-obsidian/80 border border-zinc-200 dark:border-white/15">
+                        <span class="w-2 h-2 rounded-full bg-crimson animate-pulse"></span>
+                        <span>Spotify</span>
+                    </div>
+                </div>
+
+                <div class="relative z-10 rounded-2xl overflow-hidden border border-white/15 shadow-lg bg-obsidian">
+                    <iframe
+                        style="border-radius:16px"
+                        src="https://open.spotify.com/embed/track/2HjJTdEdEApv1QrKcMXKqo?utm_source=generator&theme=0"
+                        width="100%"
+                        height="152"
+                        frameBorder="0"
+                        allowfullscreen=""
+                        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                        loading="lazy"
+                        title="Melek İçin Hatıra Şarkısı">
+                    </iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 3D EĞİMLİ POLAROID FOTOĞRAF GALERİSİ + LIGHTBOX -->
+        <section id="galeri" class="space-y-10">
+            <div class="text-center space-y-2">
+                <span class="text-xs font-bold uppercase tracking-[0.25em] text-royal dark:text-skyglow">Polaroid Hatıra Albümü</span>
+                <h2 class="font-serif italic font-bold text-3xl sm:text-5xl">Gülüşün Hep Böyle Kalsın</h2>
+                <p class="text-sm text-zinc-500 dark:text-zinc-400">Kartların üzerinde gezin veya fotoğraflara tıklayıp tam ekran incele 🔍</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-12 max-w-4xl mx-auto">
+                <!-- 1. Polaroid Kartı (Mavi Gül Temalı) -->
+                <div class="tilt-card group relative rounded-[2rem] p-4 pb-6 bg-white dark:bg-velvet border-2 border-royal/40 dark:border-skyglow/40 shadow-2xl shadow-royal/15">
+                    <div class="tilt-sheen absolute inset-0 rounded-[2rem] z-10"></div>
+
+                    <!-- Köşe Mavi Gül Rozeti -->
+                    <div class="absolute -top-4 -left-4 z-20 w-12 h-12 rounded-full bg-gradient-to-br from-royal to-blue-900 text-white flex items-center justify-center shadow-lg border-2 border-white dark:border-obsidian text-lg">
+                        💙
+                    </div>
+
+                    <div class="relative aspect-[3/4] w-full rounded-2xl overflow-hidden bg-obsidian cursor-pointer" onclick="openLightbox('img-1', '1. Hatıra Karesi — Mavi Kadar Sakin & Zarif')">
+                        <img
+                            id="img-1"
+                            src="https://cdn.discordapp.com/attachments/1568996540838842522/1577853073425043507/IMG_1427.jpg?ex=6b1211af&is=6b10c02f&hm=0a90cac004b5eeb64800ed56e40bc93b6453fd77ea019338744b12e43d63773c&"
+                            alt="Melek Hatıra Fotoğrafı 1"
+                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                            onerror="this.src='https://placehold.co/600x800/09090B/38BDF8?text=Melek+1.+Kare'"
+                        />
+                        <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/80 via-black/30 to-transparent flex items-center justify-between">
+                            <span class="text-[11px] uppercase tracking-widest text-skyglow font-bold">Kare 01</span>
+                            <span class="px-3 py-1 rounded-full text-xs bg-white/20 text-white backdrop-blur-md">Tam Ekran 🔍</span>
+                        </div>
+                    </div>
+
+                    <!-- Polaroid Alt Yazı Alanı -->
+                    <div class="relative z-20 pt-4 px-2 space-y-2">
+                        <p class="font-serif italic text-2xl text-obsidian dark:text-white text-center">
+                            "Mavi Kadar Sakin & Zarif"
+                        </p>
+                        <div class="flex items-center justify-between pt-2 border-t border-zinc-200 dark:border-white/10">
+                            <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Depo hatırası • 2026</span>
+                            <label class="text-xs font-semibold text-royal dark:text-skyglow hover:underline cursor-pointer">
+                                Değiştir
+                                <input type="file" accept="image/*" class="hidden" onchange="replacePhoto(event, 'img-1')">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Polaroid Kartı (Kırmızı Gül Temalı) -->
+                <div class="tilt-card group relative rounded-[2rem] p-4 pb-6 bg-white dark:bg-velvet border-2 border-crimson/40 dark:border-rosepetal/40 shadow-2xl shadow-crimson/15">
+                    <div class="tilt-sheen absolute inset-0 rounded-[2rem] z-10"></div>
+
+                    <!-- Köşe Kırmızı Gül Rozeti -->
+                    <div class="absolute -top-4 -right-4 z-20 w-12 h-12 rounded-full bg-gradient-to-br from-crimson to-rose-900 text-white flex items-center justify-center shadow-lg border-2 border-white dark:border-obsidian text-lg">
+                        🌹
+                    </div>
+
+                    <div class="relative aspect-[3/4] w-full rounded-2xl overflow-hidden bg-obsidian cursor-pointer" onclick="openLightbox('img-2', '2. Hatıra Karesi — Kırmızı Kadar Enerjik')">
+                        <img
+                            id="img-2"
+                            src="https://cdn.discordapp.com/attachments/1568996540838842522/1577853072993165312/IMG_1428.jpg?ex=6b1211af&is=6b10c02f&hm=8577e1065c81b5fdf1d02d4e2a007812aee025af4e1966c25b0644dfdfb8efa3&"
+                            alt="Melek Hatıra Fotoğrafı 2"
+                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                            onerror="this.src='https://placehold.co/600x800/09090B/FB7185?text=Melek+2.+Kare'"
+                        />
+                        <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/80 via-black/30 to-transparent flex items-center justify-between">
+                            <span class="text-[11px] uppercase tracking-widest text-rosepetal font-bold">Kare 02</span>
+                            <span class="px-3 py-1 rounded-full text-xs bg-white/20 text-white backdrop-blur-md">Tam Ekran 🔍</span>
+                        </div>
+                    </div>
+
+                    <!-- Polaroid Alt Yazı Alanı -->
+                    <div class="relative z-20 pt-4 px-2 space-y-2">
+                        <p class="font-serif italic text-2xl text-obsidian dark:text-white text-center">
+                            "Kırmızı Kadar Enerjik & Neşeli"
+                        </p>
+                        <div class="flex items-center justify-between pt-2 border-t border-zinc-200 dark:border-white/10">
+                            <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">Güzel anılar biriktir ✨</span>
+                            <label class="text-xs font-semibold text-crimson dark:text-rosepetal hover:underline cursor-pointer">
+                                Değiştir
+                                <input type="file" accept="image/*" class="hidden" onchange="replacePhoto(event, 'img-2')">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. 4 RENK, 4 GÜZEL DİLEK (3D DÖNEN FLIP KARTLAR) -->
+        <section id="renk-kartlari" class="space-y-10">
+            <div class="text-center space-y-2">
+                <span class="text-xs font-bold uppercase tracking-[0.25em] text-crimson dark:text-rosepetal">En Sevdiğin 4 Renk</span>
+                <h2 class="font-serif italic font-bold text-3xl sm:text-5xl">4 Renk, 4 Güzel Dilek</h2>
+                <p class="text-sm text-zinc-500 dark:text-zinc-400">Kartların üzerine dokun ve arkalarındaki mesajları aç ✨</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Kart 1: Mavi -->
+                <div class="flip-perspective h-64 cursor-pointer" onclick="toggleFlip(this)">
+                    <div class="flip-card w-full h-full">
+                        <div class="flip-inner">
+                            <!-- Ön Yüz -->
+                            <div class="flip-face rounded-3xl p-6 bg-gradient-to-br from-royal to-blue-900 text-white shadow-xl border border-skyglow/40 flex flex-col items-center justify-between text-center">
+                                <span class="text-xs uppercase tracking-widest font-semibold text-blue-100">01 • Mavi</span>
+                                <div class="space-y-2">
+                                    <span class="text-4xl block">💙</span>
+                                    <h3 class="font-serif italic font-bold text-2xl">Huzur & Gökyüzü</h3>
+                                </div>
+                                <span class="text-xs px-3 py-1 rounded-full bg-white/15">Dokun & Çevir ↻</span>
+                            </div>
+                            <!-- Arka Yüz -->
+                            <div class="flip-face flip-back rounded-3xl p-6 bg-velvet text-white border-2 border-skyglow shadow-xl flex flex-col items-center justify-center text-center space-y-3">
+                                <span class="text-2xl">🌊</span>
+                                <p class="text-sm leading-relaxed text-zinc-100">
+                                    Gökyüzü kadar ferah, mavi kadar huzurlu günlerin olsun. Girdiğin her ortama o güzel sakinliğini ve pozitifliğini taşımaya devam et!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kart 2: Kırmızı -->
+                <div class="flip-perspective h-64 cursor-pointer" onclick="toggleFlip(this)">
+                    <div class="flip-card w-full h-full">
+                        <div class="flip-inner">
+                            <!-- Ön Yüz -->
+                            <div class="flip-face rounded-3xl p-6 bg-gradient-to-br from-crimson to-rose-950 text-white shadow-xl border border-rosepetal/40 flex flex-col items-center justify-between text-center">
+                                <span class="text-xs uppercase tracking-widest font-semibold text-rose-100">02 • Kırmızı</span>
+                                <div class="space-y-2">
+                                    <span class="text-4xl block">🌹</span>
+                                    <h3 class="font-serif italic font-bold text-2xl">Enerji & Tutku</h3>
+                                </div>
+                                <span class="text-xs px-3 py-1 rounded-full bg-white/15">Dokun & Çevir ↻</span>
+                            </div>
+                            <!-- Arka Yüz -->
+                            <div class="flip-face flip-back rounded-3xl p-6 bg-velvet text-white border-2 border-crimson shadow-xl flex flex-col items-center justify-center text-center space-y-3">
+                                <span class="text-2xl">❤️</span>
+                                <p class="text-sm leading-relaxed text-zinc-100">
+                                    Hayata karşı heyecanını ve yüksek enerjini hiç kaybetme. Ne yaparsan yap, sevdiğin ve mutlu olduğun işlerde hep parlayacaksın!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kart 3: Beyaz -->
+                <div class="flip-perspective h-64 cursor-pointer" onclick="toggleFlip(this)">
+                    <div class="flip-card w-full h-full">
+                        <div class="flip-inner">
+                            <!-- Ön Yüz -->
+                            <div class="flip-face rounded-3xl p-6 bg-gradient-to-br from-white to-slate-200 text-obsidian shadow-xl border border-zinc-300 flex flex-col items-center justify-between text-center">
+                                <span class="text-xs uppercase tracking-widest font-semibold text-zinc-500">03 • Beyaz</span>
+                                <div class="space-y-2">
+                                    <span class="text-4xl block">🤍</span>
+                                    <h3 class="font-serif italic font-bold text-2xl">Yeni Başlangıçlar</h3>
+                                </div>
+                                <span class="text-xs px-3 py-1 rounded-full bg-obsidian/10 font-medium">Dokun & Çevir ↻</span>
+                            </div>
+                            <!-- Arka Yüz -->
+                            <div class="flip-face flip-back rounded-3xl p-6 bg-white text-obsidian border-2 border-skyglow shadow-xl flex flex-col items-center justify-center text-center space-y-3">
+                                <span class="text-2xl">🕊️</span>
+                                <p class="text-sm leading-relaxed text-zinc-700 font-medium">
+                                    Bembeyaz bir sayfa gibi önünde yepyeni ve çok güzel kapılar açılsın. Kalbinin temizliği hep iyi insanlarla karşılaşmanı sağlasın!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kart 4: Siyah -->
+                <div class="flip-perspective h-64 cursor-pointer" onclick="toggleFlip(this)">
+                    <div class="flip-card w-full h-full">
+                        <div class="flip-inner">
+                            <!-- Ön Yüz -->
+                            <div class="flip-face rounded-3xl p-6 bg-gradient-to-br from-obsidian to-zinc-900 text-white shadow-xl border border-white/20 flex flex-col items-center justify-between text-center">
+                                <span class="text-xs uppercase tracking-widest font-semibold text-zinc-400">04 • Siyah</span>
+                                <div class="space-y-2">
+                                    <span class="text-4xl block">🖤</span>
+                                    <h3 class="font-serif italic font-bold text-2xl">Asalet & Tarz</h3>
+                                </div>
+                                <span class="text-xs px-3 py-1 rounded-full bg-white/10">Dokun & Çevir ↻</span>
+                            </div>
+                            <!-- Arka Yüz -->
+                            <div class="flip-face flip-back rounded-3xl p-6 bg-obsidian text-white border-2 border-white/40 shadow-xl flex flex-col items-center justify-center text-center space-y-3">
+                                <span class="text-2xl">✨</span>
+                                <p class="text-sm leading-relaxed text-zinc-200">
+                                    Kendine has duruşun, tarzın ve samimi tavrınla çok özel birisin. Kendine hep güven, yolun daima açık olsun!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. 3 GÜNLÜK DEPO HİKÂYESİ (ZAMAN ÇİZELGESİ) -->
+        <section class="space-y-10">
+            <div class="text-center space-y-2">
+                <span class="text-xs font-bold uppercase tracking-[0.25em] text-royal dark:text-skyglow">Kısa Ama Unutulmaz</span>
+                <h2 class="font-serif italic font-bold text-3xl sm:text-5xl">3 Günlük Depo Hikâyemiz</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- 1. Gün -->
+                <div class="rounded-3xl p-6 bg-white/90 dark:bg-velvet/90 floral-glass border border-royal/30 shadow-lg space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-royal/15 text-royal dark:text-skyglow flex items-center justify-center font-serif italic font-bold text-2xl">
+                        01
+                    </div>
+                    <h3 class="font-serif italic font-bold text-2xl">Tanışma ve Depoya Gelen Pozitif Enerji</h3>
+                    <p class="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                        Deponun yoğun koşturmacası arasında yollarımız kesişti. İlk andan itibaren pozitif enerjin ve samimiyetin ortamın havasını değiştirdi.
+                    </p>
+                </div>
+
+                <!-- 2. Gün -->
+                <div class="rounded-3xl p-6 bg-white/90 dark:bg-velvet/90 floral-glass border border-zinc-300 dark:border-white/20 shadow-lg space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-obsidian text-white dark:bg-white dark:text-obsidian flex items-center justify-center font-serif italic font-bold text-2xl">
+                        02
+                    </div>
+                    <h3 class="font-serif italic font-bold text-2xl">Molalar ve Samimi Sohbetler</h3>
+                    <p class="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                        Sanki uzun zamandır tanışıyormuşuz gibi kolayca sohbet ettik. Yorucu mesainin en keyifli molaları o kısa ama güzel sohbetler oldu.
+                    </p>
+                </div>
+
+                <!-- 3. Gün -->
+                <div class="rounded-3xl p-6 bg-white/90 dark:bg-velvet/90 floral-glass border border-crimson/30 shadow-lg space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-crimson/15 text-crimson dark:text-rosepetal flex items-center justify-center font-serif italic font-bold text-2xl">
+                        03
+                    </div>
+                    <h3 class="font-serif italic font-bold text-2xl">Kısa Sürede Kalan Güzel İz ve Veda</h3>
+                    <p class="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                        Ayrılık erken geldi ama güzel insanlar iz bırakır. Yeni yolunda her şeyin gönlünce olmasını dilerim, bu sayfa hep hatıra kalsın.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. İNTERAKTİF ÇİÇEK BUKETİ & DİLEK KUTUSU + 8. CANLI VEDA KARTI -->
+        <section id="buket-ve-not" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+
+            <!-- Sol: İnteraktif Buket & Dilek Kutusu -->
+            <div class="lg:col-span-5 rounded-[2rem] p-6 sm:p-8 bg-white/90 dark:bg-velvet/90 floral-glass border border-zinc-200 dark:border-white/15 shadow-2xl flex flex-col items-center justify-between text-center space-y-5">
+                <div class="space-y-1">
+                    <span class="text-xs font-bold uppercase tracking-[0.2em] text-royal dark:text-skyglow">İnteraktif Buket & Dilek Kutusu</span>
+                    <h3 class="font-serif italic font-bold text-3xl">Melek İçin Özel Buket</h3>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400">Her dokunuşta yeni bir iyi dilek çek ✨</p>
+                </div>
+
+                <!-- Tıklanabilir Büyük SVG Buket -->
+                <button id="bouquet-btn" type="button" onclick="bloomBouquet()" class="group relative w-52 h-52 sm:w-56 sm:h-56 flex items-center justify-center cursor-pointer focus:outline-none">
+                    <div class="absolute inset-4 rounded-full bg-gradient-to-tr from-royal/25 via-white/10 to-crimson/25 blur-xl group-hover:scale-110 transition-transform"></div>
+                    <svg id="bouquet-svg" class="w-full h-full bouquet-glow animate-float-slow transition-transform duration-500 group-hover:scale-105" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M75 135 L130 245 L185 135 Q130 155 75 135 Z" fill="#09090B" stroke="#F8FAFC" stroke-width="2"/>
+                        <path d="M90 140 L130 235 L170 140" fill="#18181B" stroke="#38BDF8" stroke-width="1.2" stroke-dasharray="4 3"/>
+                        <path d="M112 185 Q130 198 148 185" stroke="#E11D48" stroke-width="5" stroke-linecap="round"/>
+                        <path d="M130 190 L114 218 M130 190 L146 218" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+
+                        <ellipse cx="75" cy="115" rx="22" ry="11" transform="rotate(-35 75 115)" fill="#1E3A8A" stroke="#93C5FD" stroke-width="1.5"/>
+                        <ellipse cx="185" cy="115" rx="22" ry="11" transform="rotate(35 185 115)" fill="#881337" stroke="#FB7185" stroke-width="1.5"/>
+                        <ellipse cx="130" cy="68" rx="14" ry="24" fill="#18181B" stroke="#E2E8F0" stroke-width="1.5"/>
+
+                        <!-- Merkez Mavi Gül -->
+                        <g transform="translate(105, 102)">
+                            <circle cx="0" cy="0" r="28" fill="#2563EB" stroke="#DBEAFE" stroke-width="2"/>
+                            <path d="M-14 -8 C-6 -20, 14 -16, 16 -2 C18 12, -2 20, -14 10 C-22 2, -18 -6, -14 -8 Z" fill="#38BDF8" stroke="#EFF6FF" stroke-width="1.5"/>
+                            <path d="M-6 -4 C0 -10, 9 -5, 6 4 C2 10, -8 5, -6 -4 Z" fill="#DBEAFE"/>
+                        </g>
+
+                        <!-- Sağ Kırmızı Gül -->
+                        <g transform="translate(156, 104)">
+                            <circle cx="0" cy="0" r="28" fill="#E11D48" stroke="#FFE4E6" stroke-width="2"/>
+                            <path d="M-14 -8 C-6 -20, 14 -16, 16 -2 C18 12, -2 20, -14 10 C-22 2, -18 -6, -14 -8 Z" fill="#FB7185" stroke="#FFF1F2" stroke-width="1.5"/>
+                            <path d="M-6 -4 C0 -10, 9 -5, 6 4 C2 10, -8 5, -6 -4 Z" fill="#FECDD3"/>
+                        </g>
+
+                        <!-- Üst Beyaz Gül -->
+                        <g transform="translate(130, 74)">
+                            <circle cx="0" cy="0" r="24" fill="#F8FAFC" stroke="#38BDF8" stroke-width="2"/>
+                            <path d="M-11 -6 C-4 -16, 11 -13, 13 -1 C14 10, -2 15, -11 8 C-17 1, -14 -5, -11 -6 Z" fill="#FFFFFF" stroke="#FB7185" stroke-width="1.4"/>
+                            <circle cx="0" cy="0" r="5" fill="#E11D48"/>
+                        </g>
+
+                        <!-- Alt Tomurcuklar -->
+                        <g transform="translate(86, 132)">
+                            <circle cx="0" cy="0" r="16" fill="#E11D48" stroke="#FFFFFF" stroke-width="1.5"/>
+                            <circle cx="0" cy="0" r="6" fill="#FFE4E6"/>
+                        </g>
+                        <g transform="translate(174, 132)">
+                            <circle cx="0" cy="0" r="16" fill="#2563EB" stroke="#FFFFFF" stroke-width="1.5"/>
+                            <circle cx="0" cy="0" r="6" fill="#DBEAFE"/>
+                        </g>
+                        <g transform="translate(130, 134)">
+                            <circle cx="0" cy="0" r="18" fill="#09090B" stroke="#38BDF8" stroke-width="1.8"/>
+                            <circle cx="0" cy="0" r="7" fill="#E11D48"/>
+                        </g>
+                    </svg>
+                </button>
+
+                <!-- Dilek Kutusu Gösterim Alanı -->
+                <div id="wish-box" class="w-full rounded-2xl p-3.5 bg-zinc-100/90 dark:bg-obsidian/90 border border-royal/30 dark:border-skyglow/30 text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-200 min-h-[64px] flex items-center justify-center transition-all">
+                    "Yeni yolunda karşına hep senin gibi güzel kalpli insanlar çıksın! 💙🌹"
+                </div>
+
+                <button type="button" onclick="bloomBouquet()" class="w-full py-3.5 px-5 rounded-2xl font-semibold text-sm text-white bg-gradient-to-r from-royal via-indigo-600 to-crimson shadow-lg hover:opacity-95 active:scale-98 transition-all cursor-pointer">
+                    Buketi Çiçeklendir & Dilek Tut ✨
+                </button>
+            </div>
+
+            <!-- Sağ: Canlı Özelleştirilebilir Veda Kartı -->
+            <div class="lg:col-span-7 rounded-[2rem] p-6 sm:p-8 bg-white/90 dark:bg-velvet/90 floral-glass border border-zinc-200 dark:border-white/15 shadow-2xl flex flex-col justify-between space-y-6">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-[0.2em] text-crimson dark:text-rosepetal">Hatıra Notu</span>
+                        <span class="text-xs px-3 py-1 rounded-full bg-royal/10 text-royal dark:text-skyglow font-semibold">Canlı Kart</span>
+                    </div>
+
+                    <!-- Canlı Önizleme Kartı -->
+                    <div class="rounded-2xl p-6 bg-gradient-to-br from-obsidian via-velvet to-black text-white border border-white/15 shadow-inner relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-crimson/20 rounded-full blur-2xl"></div>
+                        <div class="absolute bottom-0 left-0 w-32 h-32 bg-royal/20 rounded-full blur-2xl"></div>
+
+                        <p class="font-serif italic text-2xl sm:text-3xl text-rosepetal mb-3">"Sevgili Melek,"</p>
+                        <p id="card-message-preview" class="text-sm sm:text-base text-zinc-200 leading-relaxed">
+                            Depoda geçirdiğimiz o 3 gün kısa ama gerçekten çok keyifliydi. Enerjin, güler yüzün ve samimiyetinle güzel bir iz bıraktın. Yeni hayatında ve işlerinde her şey tam istediğin gibi olsun, kendine çok iyi bak!
+                        </p>
+                        <div class="mt-6 pt-4 border-t border-white/10 flex items-center justify-between">
+                            <span class="text-xs text-skyglow">💙🤍🖤❤️</span>
+                            <span id="card-sender-preview" class="font-serif italic text-lg text-white">— Depodan Arkadaşın</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Notu Düzenleme Alanı -->
+                <div class="space-y-3 pt-2">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="sender-input" class="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-1">Senin Adın (İmza)</label>
+                            <input id="sender-input" type="text" placeholder="Örn: Depodan Arkadaşın" oninput="updateCard()" class="w-full px-4 py-2.5 rounded-xl text-sm bg-zinc-100 dark:bg-obsidian border border-zinc-300 dark:border-white/15 focus:outline-none focus:border-royal">
+                        </div>
+                        <div class="flex items-end">
+                            <button type="button" onclick="launchCelebration()" class="w-full py-2.5 px-4 rounded-xl font-semibold text-sm text-white bg-crimson hover:bg-rose-600 shadow-md shadow-crimson/25 transition-all cursor-pointer">
+                                İyi Dilek Gönder 🎉
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="message-input" class="block text-xs font-semibold text-zinc-500 dark:text-zinc-400 mb-1">Mesajını İstersen Özelleştir</label>
+                        <textarea id="message-input" rows="2" placeholder="Buraya kendi cümleni yazabilirsin..." oninput="updateCard()" class="w-full px-4 py-2.5 rounded-xl text-sm bg-zinc-100 dark:bg-obsidian border border-zinc-300 dark:border-white/15 focus:outline-none focus:border-crimson"></textarea>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="relative z-20 border-t border-zinc-200/80 dark:border-white/10 py-8 text-center text-xs text-zinc-500 dark:text-zinc-400">
+        <p class="font-serif italic text-base text-zinc-700 dark:text-zinc-300 mb-1">
+            Mavi, Beyaz, Siyah ve Kırmızı tonlarında Melek için özel hazırlandı 🌹
+        </p>
+        <p>3 günlük güzel arkadaşlığın hatırasına • 2026</p>
+    </footer>
+
+    <!-- TAM EKRAN FOTOĞRAF ÖNİZLEME (LIGHTBOX MODAL) -->
+    <div id="lightbox-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/90 backdrop-blur-md p-4" onclick="closeLightbox(event)">
+        <div class="relative max-w-2xl w-full flex flex-col items-center">
+            <button type="button" onclick="forceCloseLightbox()" class="self-end mb-3 px-4 py-1.5 rounded-full bg-white/15 hover:bg-crimson text-white text-sm font-semibold transition-colors cursor-pointer">
+                Kapat ✕
+            </button>
+            <img id="lightbox-img" src="" alt="Tam Ekran Hatıra" class="max-h-[80vh] w-auto rounded-2xl border-2 border-white/20 shadow-2xl object-contain">
+            <p id="lightbox-caption" class="mt-3 font-serif italic text-xl text-white"></p>
+        </div>
+    </div>
+
+    <!-- BİLDİRİM TOAST KUTUSU -->
+    <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-obsidian/95 text-white border border-white/20 shadow-2xl text-sm font-medium opacity-0 pointer-events-none transition-all duration-300">
+        🌹 Güzel dileklerin Melek için gönderildi!
+    </div>
+
+    <script>
+        // 1. AÇILIŞ ZARFI ETKİLEŞİMİ
+        function openEnvelope() {
+            const modal = document.getElementById('envelope-modal');
+            const box = document.getElementById('envelope-box');
+            box.classList.add('envelope-open');
+
+            // Zarf açılırken gül yaprakları yağmuru ve hafif melodi başlat
+            const cx = window.innerWidth / 2;
+            const cy = window.innerHeight / 2;
+            for (let i = 0; i < 65; i++) {
+                particles.push(createPetal(true, cx, cy));
+            }
+            playChime();
+
+            setTimeout(() => {
+                modal.classList.add('opacity-0', 'pointer-events-none');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 700);
+            }, 350);
+        }
+
+        function replayEnvelope() {
+            const modal = document.getElementById('envelope-modal');
+            const box = document.getElementById('envelope-box');
+            box.classList.remove('envelope-open');
+            modal.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+        }
+
+        // 2. SİYAH MOD / BEYAZ MOD GEÇİŞİ
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const themeLabel = document.getElementById('theme-label');
+        const htmlEl = document.documentElement;
+
+        themeToggle.addEventListener('click', () => {
+            htmlEl.classList.toggle('dark');
+            const isDark = htmlEl.classList.contains('dark');
+            themeIcon.textContent = isDark ? '☀️' : '🌙';
+            themeLabel.textContent = isDark ? 'Beyaz Mod' : 'Siyah Mod';
+        });
+
+        // 3. 3D POLAROID TILT (FARE EĞİM) EFEKTİ
+        document.querySelectorAll('.tilt-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = ((y - centerY) / centerY) * -6;
+                const rotateY = ((x - centerX) / centerX) * 6;
+
+                card.style.setProperty('--mx', `${(x / rect.width) * 100}%`);
+                card.style.setProperty('--my', `${(y / rect.height) * 100}%`);
+                card.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-4px)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+            });
+        });
+
+        // 4. 4 RENK FLIP KARTLAR
+        function toggleFlip(wrapper) {
+            const card = wrapper.querySelector('.flip-card');
+            card.classList.toggle('is-flipped');
+        }
+
+        // 5. CANLI KART GÜNCELLEME
+        function updateCard() {
+            const senderVal = document.getElementById('sender-input').value.trim();
+            const messageVal = document.getElementById('message-input').value.trim();
+
+            document.getElementById('card-sender-preview').textContent = senderVal
+                ? `— ${senderVal}`
+                : '— Depodan Arkadaşın';
+
+            if (messageVal) {
+                document.getElementById('card-message-preview').textContent = messageVal;
+            } else {
+                document.getElementById('card-message-preview').textContent =
+                    'Depoda geçirdiğimiz o 3 gün kısa ama gerçekten çok keyifliydi. Enerjin, güler yüzün ve samimiyetinle güzel bir iz bıraktın. Yeni hayatında ve işlerinde her şey tam istediğin gibi olsun, kendine çok iyi bak!';
+            }
+        }
+
+        // 6. LIGHTBOX (TAM EKRAN FOTOĞRAF BÜYÜTME)
+        function openLightbox(imgId, caption) {
+            const src = document.getElementById(imgId).src;
+            const modal = document.getElementById('lightbox-modal');
+            document.getElementById('lightbox-img').src = src;
+            document.getElementById('lightbox-caption').textContent = caption;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeLightbox(event) {
+            if (event.target.id === 'lightbox-modal') {
+                forceCloseLightbox();
+            }
+        }
+
+        function forceCloseLightbox() {
+            const modal = document.getElementById('lightbox-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // İsteğe Bağlı Yerel Fotoğraf Değiştirme
+        function replacePhoto(event, imgId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById(imgId).src = e.target.result;
+                showToast('📸 Fotoğraf Polaroid çerçeveye yerleştirildi!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 7. SÜZÜLEN GÜL YAPRAKLARI & KONFETİ CANVAS MOTORU
+        const canvas = document.getElementById('petal-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        const palette = ['#2563EB', '#38BDF8', '#E11D48', '#FB7185', '#FFFFFF', '#09090B'];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function createPetal(burst = false, originX = null, originY = null) {
+            const color = palette[Math.floor(Math.random() * palette.length)];
+            return {
+                x: burst && originX !== null ? originX : Math.random() * canvas.width,
+                y: burst && originY !== null ? originY : -20,
+                size: burst ? (Math.random() * 7 + 5) : (Math.random() * 6 + 4),
+                speedX: burst ? (Math.random() - 0.5) * 11 : (Math.random() - 0.5) * 1.4,
+                speedY: burst ? (Math.random() * -9 - 2) : (Math.random() * 1.3 + 0.6),
+                gravity: burst ? 0.22 : 0,
+                rotation: Math.random() * Math.PI * 2,
+                rotSpeed: (Math.random() - 0.5) * 0.06,
+                color: color,
+                alpha: burst ? 1 : (Math.random() * 0.45 + 0.25),
+                burst: burst
+            };
+        }
+
+        for (let i = 0; i < 30; i++) {
+            const p = createPetal(false);
+            p.y = Math.random() * canvas.height;
+            particles.push(p);
+        }
+
+        function animatePetals() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.speedY += p.gravity;
+                p.x += p.speedX + Math.sin(p.rotation) * 0.4;
+                p.y += p.speedY;
+                p.rotation += p.rotSpeed;
+
+                if (p.burst) {
+                    p.alpha -= 0.011;
+                }
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rotation);
+                ctx.globalAlpha = Math.max(0, p.alpha);
+                ctx.fillStyle = p.color;
+
+                ctx.beginPath();
+                ctx.moveTo(0, -p.size);
+                ctx.bezierCurveTo(p.size, -p.size, p.size, p.size, 0, p.size);
+                ctx.bezierCurveTo(-p.size, p.size, -p.size, -p.size, 0, -p.size);
+                ctx.fill();
+                ctx.restore();
+
+                if (p.y > canvas.height + 30 || p.alpha <= 0) {
+                    if (p.burst) {
+                        particles.splice(i, 1);
+                    } else {
+                        particles[i] = createPetal(false);
+                    }
+                }
+            }
+            requestAnimationFrame(animatePetals);
+        }
+
+        // 8. İNTERAKTİF BUKET ÇİÇEKLENDİRME, DİLEK KUTUSU & WEB AUDIO MELODİ
+        const wishList = [
+            "Yeni yolunda karşına hep senin gibi güzel kalpli insanlar çıksın! 💙🌹",
+            "Güler yüzün hiç solmasın, her yeni günün bir öncekinden daha keyifli geçsin ✨",
+            "3 günlük kısa tanışıklık bile ne kadar değerli bir insan olduğunu göstermeye yetti 🤍",
+            "En sevdiğin renkler gibi hayatın da hep canlı, huzurlu ve asil olsun 💙🤍🖤❤️",
+            "Girdiğin her yeni işte ve ortamda enerjinle fark yaratmaya devam edeceksin 🌹"
+        ];
+        let wishIndex = 0;
+
+        function playChime() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                const audioCtx = new AudioCtx();
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.12);
+                    gain.gain.setValueAtTime(0.08, audioCtx.currentTime + idx * 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + idx * 0.12 + 0.6);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(audioCtx.currentTime + idx * 0.12);
+                    osc.stop(audioCtx.currentTime + idx * 0.12 + 0.65);
+                });
+            } catch (e) {}
+        }
+
+        function bloomBouquet() {
+            const svg = document.getElementById('bouquet-svg');
+            svg.classList.remove('animate-bloom');
+            void svg.offsetWidth;
+            svg.classList.add('animate-bloom');
+
+            const wishBox = document.getElementById('wish-box');
+            wishIndex = (wishIndex + 1) % wishList.length;
+            wishBox.textContent = `"${wishList[wishIndex]}"`;
+
+            const rect = svg.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+
+            for (let i = 0; i < 48; i++) {
+                particles.push(createPetal(true, cx, cy));
+            }
+            playChime();
+            showToast('🌹 Buketin çiçek açtı ve yeni bir dilek tutuldu!');
+        }
+
+        function launchCelebration() {
+            const cx = window.innerWidth / 2;
+            const cy = window.innerHeight * 0.6;
+            for (let i = 0; i < 70; i++) {
+                particles.push(createPetal(true, cx, cy));
+            }
+            playChime();
+            showToast('💙🤍🖤❤️ Güzel dileklerin Melek için gönderildi!');
+        }
+
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast-box');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 3200);
+        }
+
+        window.onload = function () {
+            animatePetals();
+        };
+    </script>
+</body>
+</html>
